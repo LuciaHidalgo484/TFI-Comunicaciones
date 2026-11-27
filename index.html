@@ -1,0 +1,1234 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Simulador de Comunicación de Datos — UTN FRT</title>
+  <meta
+    name="description"
+    content="Simulador didáctico de control de errores (CRC y Hamming) y codificación de línea (NRZ, RZ, Manchester, AMI, B8ZS y HDB3)."
+  />
+  <link rel="stylesheet" href="css/fuentes.css" />
+  <link rel="stylesheet" href="css/estilos.css" />
+</head>
+<body>
+  <!-- Menú desplegable (se abre con el botón de las tres líneas) -->
+  <div class="menu-fondo" id="menuFondo"></div>
+  <nav class="menu" id="menuLateral" aria-label="Módulos" inert>
+    <div class="menu__cabecera">
+      <p class="menu__titulo">Módulos</p>
+      <button type="button" class="menu__cerrar" id="btnCerrarMenu" aria-label="Cerrar menú">✕</button>
+    </div>
+
+    <ul class="menu__lista">
+      <li>
+        <button type="button" class="menu__link" data-modulo="inicio" data-titulo="Módulos">Inicio</button>
+        <ul class="menu__sublista">
+          <li><button type="button" class="menu__link menu__link--sub" data-modulo="teoria-crc" data-titulo="Teoría — CRC">CRC</button></li>
+          <li><button type="button" class="menu__link menu__link--sub" data-modulo="teoria-hamming" data-titulo="Teoría — Hamming">Hamming</button></li>
+          <li><button type="button" class="menu__link menu__link--sub" data-modulo="teoria-linea" data-titulo="Teoría — Codificación de línea">Codificación de línea</button></li>
+        </ul>
+      </li>
+      <li>
+        <button type="button" class="menu__link" data-modulo="crc">Detección — CRC</button>
+      </li>
+      <li>
+        <button type="button" class="menu__link" data-modulo="hamming">Corrección — Hamming</button>
+      </li>
+      <li>
+        <button type="button" class="menu__link" data-modulo="linea">Codificación de línea</button>
+      </li>
+    </ul>
+  </nav>
+
+  <div class="split">
+
+    <!-- ============ IZQUIERDA: introducción ============ -->
+    <aside class="intro-split" aria-labelledby="titulo-principal">
+      <div class="intro-split__scroller">
+        <div class="intro-split__contenido">
+          <p class="intro-split__eyebrow">Proyecto Final Integrador · Comunicaciones 2026</p>
+          <h1 id="titulo-principal">Simulador de Comunicación de Datos</h1>
+          <p class="intro-split__lead">
+            Un simulador web de comunicación de datos pensado para estudiar,
+            practicar y enseñar los contenidos de las Unidades 6 y 7 de la
+            cátedra de Comunicaciones de la UTN FRT.
+          </p>
+
+          <button
+            type="button"
+            class="intro-split__toggle"
+            id="btnVerMas"
+            aria-expanded="false"
+            aria-controls="introMas"
+          >
+            <span id="textoVerMas">Ver más</span>
+            <span class="intro-split__flecha" aria-hidden="true">↓</span>
+          </button>
+
+          <div class="intro-split__mas" id="introMas" hidden>
+                <section class="intro-bloque">
+                  <h2>¿Qué es esta herramienta?</h2>
+                  <p class="descripcion">
+                    Es una aplicación web de uso libre que funciona completamente en el
+                    navegador. Permite ingresar datos propios y ver, paso a paso, cómo
+                    se llega a cada resultado, desde un texto hasta la señal que se
+                    transmite.
+                  </p>
+                  <p class="descripcion">
+                    Su objetivo no es sólo dar la respuesta final, sino mostrar el
+                    procedimiento completo, para que quien la use pueda seguir cada
+                    etapa del cálculo.
+                  </p>
+                </section>
+
+                <section class="intro-bloque">
+                  <h2>¿Para qué sirve?</h2>
+                  <ul class="lista-teoria">
+                    <li><strong>Comprobar ejercicios:</strong> verificar rápidamente los resultados de ejercicios resueltos en papel e identificar en qué etapa apareció una diferencia.</li>
+                    <li><strong>Practicar:</strong> probar con mensajes y casos propios, incluso introduciendo errores a propósito.</li>
+                    <li><strong>Visualizar:</strong> ver los pasos intermedios y las formas de onda que, resueltos a mano, suelen ser extensos y fáciles de equivocar.</li>
+                    <li><strong>Enseñar:</strong> mostrar cada paso del procedimiento durante las clases.</li>
+                  </ul>
+                  <p class="nota">
+                    La herramienta busca <strong>complementar</strong> la resolución
+                    manual, no reemplazarla.
+                  </p>
+                </section>
+
+                <section class="intro-bloque">
+                  <h2>¿A quién está dirigida?</h2>
+                  <ul class="lista-teoria">
+                    <li>A los <strong>alumnos de Comunicaciones</strong> de los próximos años, como material de apoyo para el estudio individual y para comprobar sus ejercicios.</li>
+                    <li>A los <strong>docentes de la cátedra</strong>, como recurso de demostración durante las clases.</li>
+                    <li>A la <strong>comunidad de la UTN</strong> en general.</li>
+                  </ul>
+                </section>
+
+                <section class="intro-bloque">
+                  <h2>¿Quiénes somos?</h2>
+                  <p class="descripcion">
+                    Somos estudiantes de 3.<sup>er</sup> año de Ingeniería en Sistemas de
+                    Información de la Universidad Tecnológica Nacional, Facultad
+                    Regional Tucumán. Desarrollamos esta herramienta como Proyecto
+                    Final Integrador de la cátedra de Comunicaciones, en el ciclo
+                    lectivo 2026.
+                  </p>
+                  <ul class="equipo">
+                    <li class="equipo__persona">
+                      <span class="equipo__nombre">Lautaro Herrera</span>
+                    </li>
+                    <li class="equipo__persona">
+                      <span class="equipo__nombre">Lucía Hidalgo</span>
+                    </li>
+                    <li class="equipo__persona">
+                      <span class="equipo__nombre">Lucio Vega</span>
+                    </li>
+                  </ul>
+                  <p class="nota">
+                    <strong>Docentes:</strong> Ing. Víctor Such e Ing. Agustín Carrasco
+                    (titulares) · Ing. Fernando Herrera (auxiliar).
+                  </p>
+                </section>
+          
+          </div>
+        </div>
+
+        <div class="intro-split__pie">
+          <p>Cátedra de Comunicaciones (3° Año — Plan ISI) · Docente: Ing. Víctor Such</p>
+          <p>Herrera, Lautaro · Hidalgo, Lucía · Vega, Lucio</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ============ DERECHA: módulos ============ -->
+    <div class="derecha">
+  <header class="navbar">
+    <div class="navbar__interior">
+      <button
+        type="button"
+        class="hamburguesa"
+        id="btnAbrirMenu"
+        aria-label="Abrir menú"
+        aria-expanded="false"
+        aria-controls="menuLateral"
+      >
+        <span></span><span></span><span></span>
+      </button>
+      <div class="navbar__marca">
+        <p class="navbar__eyebrow">UTN FRT · Comunicaciones</p>
+        <p class="navbar__titulo">Proyecto Final Integrador</p>
+      </div>
+      <p class="navbar__actual" id="moduloActual"></p>
+      <button type="button" class="secundario navbar__volver" id="btnVolverInicio" data-ir-modulo="inicio" hidden>← Módulos</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <div class="contenido">
+      <main>
+        <!-- =================================================================
+             Módulos (pantalla de inicio de la zona derecha)
+        ================================================================== -->
+        <section class="modulo" id="modulo-inicio" data-modulo="inicio">
+          <header class="cabecera">
+            <p class="cabecera__eyebrow">Elegí por dónde empezar</p>
+            <h1>Módulos</h1>
+            <p>
+              Estudiá primero la teoría de cada tema y después practicá con tus
+              propios datos, viendo cada paso del cálculo.
+            </p>
+          </header>
+
+          <h2 class="grupo-titulo">Teoría</h2>
+          <p class="grupo-sub">Conceptos y procedimientos, con ejemplos resueltos.</p>
+          <div class="tarjetas">
+            <button type="button" class="tarjeta" data-ir-modulo="teoria-crc">
+              <span class="tarjeta__titulo">CRC</span>
+              <span class="tarjeta__texto">Código de redundancia cíclica: procedimiento, polinomios normalizados y un ejemplo.</span>
+              <span class="tarjeta__flecha" aria-hidden="true">Leer →</span>
+            </button>
+            <button type="button" class="tarjeta" data-ir-modulo="teoria-hamming">
+              <span class="tarjeta__titulo">Hamming</span>
+              <span class="tarjeta__texto">Bits de paridad, síndrome y corrección de un bit erróneo.</span>
+              <span class="tarjeta__flecha" aria-hidden="true">Leer →</span>
+            </button>
+            <button type="button" class="tarjeta" data-ir-modulo="teoria-linea">
+              <span class="tarjeta__titulo">Codificación de línea</span>
+              <span class="tarjeta__texto">NRZ, RZ, Manchester, AMI, B8ZS y HDB3, con sus ventajas y límites.</span>
+              <span class="tarjeta__flecha" aria-hidden="true">Leer →</span>
+            </button>
+          </div>
+
+          <h2 class="grupo-titulo">Práctica</h2>
+          <p class="grupo-sub">Ingresá datos propios y mirá el procedimiento paso a paso.</p>
+          <div class="tarjetas">
+            <button type="button" class="tarjeta tarjeta--practica" data-ir-modulo="crc">
+              <span class="tarjeta__etiqueta">Detección de errores</span>
+              <span class="tarjeta__titulo">CRC</span>
+              <span class="tarjeta__texto">Calculá el CRC de un mensaje y verificá si una trama recibida tiene errores.</span>
+              <span class="tarjeta__flecha" aria-hidden="true">Practicar →</span>
+            </button>
+            <button type="button" class="tarjeta tarjeta--practica" data-ir-modulo="hamming">
+              <span class="tarjeta__etiqueta">Corrección de errores</span>
+              <span class="tarjeta__titulo">Hamming</span>
+              <span class="tarjeta__texto">Codificá datos con bits de paridad y corregí un error de un bit.</span>
+              <span class="tarjeta__flecha" aria-hidden="true">Practicar →</span>
+            </button>
+            <button type="button" class="tarjeta tarjeta--practica" data-ir-modulo="linea">
+              <span class="tarjeta__etiqueta">Transmisión</span>
+              <span class="tarjeta__titulo">Codificación de línea</span>
+              <span class="tarjeta__texto">Generá la señal de una secuencia de bits y compará los esquemas.</span>
+              <span class="tarjeta__flecha" aria-hidden="true">Practicar →</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- =================================================================
+             Teoría: CRC
+        ================================================================== -->
+        <section class="modulo" id="modulo-teoria-crc" data-modulo="teoria-crc" hidden>
+          <header class="cabecera">
+            <p class="cabecera__eyebrow">Módulos · Teoría · Unidad 6</p>
+            <h1>CRC — Código de Redundancia Cíclica</h1>
+            <p>
+              Una técnica de <strong>detección</strong> de errores basada en la
+              división de polinomios binarios en aritmética módulo 2.
+            </p>
+          </header>
+
+          <section class="panel">
+            <h2>Detección y corrección de errores</h2>
+            <p class="descripcion">
+              La <strong>detección</strong> permite determinar que la información
+              recibida no coincide con una transmisión válida, pero no
+              necesariamente identifica qué bit cambió. La
+              <strong>corrección hacia adelante (FEC)</strong>, en cambio, agrega
+              suficiente redundancia para que el receptor ubique y corrija
+              ciertos errores sin pedir una retransmisión.
+            </p>
+            <p class="descripcion">
+              En ambos casos se agregan bits que no contienen información nueva
+              del mensaje, por lo que hay un costo en eficiencia: parte de los
+              bits enviados se usa sólo para controlar errores.
+            </p>
+          </section>
+
+          <section class="panel">
+            <h2>¿Qué es el CRC y para qué sirve?</h2>
+            <p class="descripcion">
+              Antes de transmitir, se agregan algunos bits extra al mensaje,
+              calculados como el resto de dividirlo por un polinomio
+              «generador» acordado de antemano. El receptor repite la misma
+              división: si el resto da cero asume que la trama llegó bien; si
+              no, sabe que algo se corrompió, aunque no sabe qué bit.
+            </p>
+            <p class="descripcion">
+              Es muy eficiente y detecta muy bien los errores en ráfaga (varios
+              bits consecutivos alterados, típicos del ruido impulsivo). Por eso
+              se usa en redes y almacenamiento donde se puede pedir una
+              retransmisión (ARQ): Ethernet, Wi-Fi, USB, archivos ZIP, discos.
+            </p>
+          </section>
+
+          <section class="panel">
+            <h2>Procedimiento</h2>
+            <ol class="lista-teoria">
+              <li>
+                El mensaje <span class="formula">M(x)</span> se desplaza
+                <span class="formula">r</span> posiciones (se agregan r ceros),
+                donde r es el grado del generador:
+                <span class="formula">P(x) = x<sup>r</sup> · M(x)</span>.
+              </li>
+              <li>
+                Se divide <span class="formula">P(x)</span> por el generador
+                <span class="formula">G(x)</span> en módulo 2, que equivale a
+                hacer XOR, sin acarreos ni préstamos.
+              </li>
+              <li>
+                El resto <span class="formula">R(x)</span> (r bits) se suma a
+                P(x) y se obtiene la trama a transmitir
+                <span class="formula">T(x) = P(x) + R(x)</span>, que es múltiplo
+                de G(x).
+              </li>
+              <li>
+                El receptor divide la trama recibida por el mismo G(x). Si el
+                resto es 0 no se detecta error; si es distinto de 0, la trama
+                llegó con error.
+              </li>
+            </ol>
+            <p class="nota">
+              Un error puede pasar inadvertido cuando la alteración introducida
+              es múltiplo del polinomio generador.
+            </p>
+          </section>
+
+          <section class="panel">
+            <h2>Polinomios normalizados</h2>
+            <p class="descripcion">
+              Los generadores normalizados, como CRC-12, CRC-16 y CRC-CCITT,
+              detectan el 100 % de los errores simples, dobles, de cantidad
+              impar de bits y de ráfagas de hasta 16 bits. La aritmética módulo
+              2 (OR exclusivo) es simple de implementar en circuitos digitales y
+              se agregan pocos bits de control por bloque, por lo que resulta
+              adecuado para entornos síncronos.
+            </p>
+          </section>
+
+          <section class="panel">
+            <h2>Ejemplo</h2>
+            <p class="descripcion">
+              Mensaje <span class="formula">M(x) = 10110111</span> con el
+              generador <span class="formula">G(x) = 110011</span>, de grado r = 5.
+            </p>
+            <div class="tabla-pasos-envoltorio">
+              <table class="tabla-pasos">
+                <thead><tr><th>Paso</th><th>Valor</th></tr></thead>
+                <tbody>
+                  <tr><td>1. Mensaje M(x)</td><td class="celda-bits">10110111</td></tr>
+                  <tr><td>2. Generador G(x), grado r = 5</td><td class="celda-bits">110011</td></tr>
+                  <tr><td>3. P(x) = x<sup>r</sup> · M(x)</td><td class="celda-bits">1011011100000</td></tr>
+                  <tr><td>4. Resto R(x) = P(x) / G(x)</td><td class="celda-bits">01001</td></tr>
+                  <tr><td>5. Trama a transmitir T(x) = P(x) + R(x)</td><td class="celda-bits">1011011101001</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="fila-botones">
+              <button type="button" data-ir-modulo="crc">Ir a la práctica de CRC</button>
+            </div>
+          </section>
+        </section>
+
+        <!-- =================================================================
+             Teoría: Hamming
+        ================================================================== -->
+        <section class="modulo" id="modulo-teoria-hamming" data-modulo="teoria-hamming" hidden>
+          <header class="cabecera">
+            <p class="cabecera__eyebrow">Módulos · Teoría · Unidad 6</p>
+            <h1>Código de Hamming</h1>
+            <p>
+              Una técnica de <strong>corrección</strong> de errores hacia
+              adelante (FEC): ubica el bit erróneo y lo corrige sin pedir
+              retransmisión.
+            </p>
+          </header>
+
+          <section class="panel">
+            <h2>¿Qué es y para qué sirve?</h2>
+            <p class="descripcion">
+              Intercala bits de paridad en posiciones específicas del mensaje,
+              cada uno cuidando un subconjunto distinto de bits. El receptor
+              recalcula esas paridades: la combinación de las que fallan (el
+              <strong>síndrome</strong>) indica exactamente en qué posición está
+              el bit erróneo, y alcanza con invertirlo.
+            </p>
+            <p class="descripcion">
+              Es la técnica indicada cuando pedir una retransmisión no es
+              posible o no conviene: comunicaciones en tiempo real, enlaces con
+              mucha latencia (una sonda espacial), memorias RAM con corrección
+              de errores (ECC) o difusión a muchos destinos a la vez.
+            </p>
+          </section>
+
+          <section class="panel">
+            <h2>Bits de paridad</h2>
+            <ul class="lista-teoria">
+              <li>
+                Los bits de paridad ocupan las posiciones que son potencia de 2:
+                1, 2, 4, 8, …
+              </li>
+              <li>
+                La cantidad de bits de paridad <span class="formula">p</span>
+                para <span class="formula">n</span> bits de datos es la mínima
+                que cumple <span class="formula">2<sup>p</sup> ≥ n + p + 1</span>.
+              </li>
+              <li>
+                Cada bit de paridad controla las posiciones cuyo número, en
+                binario, tiene encendido su mismo bit (p1 controla 1, 3, 5, 7…;
+                p2 controla 2, 3, 6, 7…; p3 controla 4–7, 12–15…), y se calcula
+                con paridad par sobre ese grupo.
+              </li>
+            </ul>
+          </section>
+
+          <section class="panel">
+            <h2>Síndrome y corrección</h2>
+            <p class="descripcion">
+              En el receptor, los resultados de los controles de paridad forman
+              el síndrome. Su valor decimal es la posición del bit con error: un
+              síndrome igual a 0 indica que no se detecta error. Con distancia
+              de Hamming 3, el código permite <strong>corregir un error</strong>
+              o, alternativamente, <strong>detectar hasta dos</strong>.
+            </p>
+          </section>
+
+          <section class="panel">
+            <h2>Ejemplo</h2>
+            <p class="descripcion">
+              Para los datos <span class="formula">1001101</span> (n = 7) se
+              necesitan p = 4 bits de paridad, ya que 2<sup>4</sup> = 16 ≥ 7 + 4
+              + 1 = 12, por lo que la trama tiene 11 bits. Las columnas de
+              paridad están sombreadas y el bit alterado en la transmisión
+              (posición 8) aparece resaltado.
+            </p>
+            <div class="tabla-pasos-envoltorio">
+              <table class="tabla-pasos tabla-hamming">
+                <tbody>
+                  <tr>
+                    <th>Posición</th>
+                    <td>11</td><td>10</td><td>9</td><td class="col-paridad">8</td><td>7</td><td>6</td><td>5</td><td class="col-paridad">4</td><td>3</td><td class="col-paridad">2</td><td class="col-paridad">1</td>
+                  </tr>
+                  <tr>
+                    <th>Bit</th>
+                    <td>n7</td><td>n6</td><td>n5</td><td class="col-paridad">p4</td><td>n4</td><td>n3</td><td>n2</td><td class="col-paridad">p3</td><td>n1</td><td class="col-paridad">p2</td><td class="col-paridad">p1</td>
+                  </tr>
+                  <tr>
+                    <th>Transmitida</th>
+                    <td>1</td><td>0</td><td>0</td><td class="col-paridad">1</td><td>1</td><td>1</td><td>0</td><td class="col-paridad">0</td><td>1</td><td class="col-paridad">0</td><td class="col-paridad">1</td>
+                  </tr>
+                  <tr>
+                    <th>Recibida</th>
+                    <td>1</td><td>0</td><td>0</td><td class="celda-error">0</td><td>1</td><td>1</td><td>0</td><td class="col-paridad">0</td><td>1</td><td class="col-paridad">0</td><td class="col-paridad">1</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="nota">
+              En recepción, el síndrome (p4 p3 p2 p1) da <span class="formula">1000</span>
+              en binario, es decir 8: la posición del bit erróneo. El receptor
+              invierte ese bit y recupera la trama original.
+            </p>
+            <div class="fila-botones">
+              <button type="button" data-ir-modulo="hamming">Ir a la práctica de Hamming</button>
+            </div>
+          </section>
+        </section>
+
+        <!-- =================================================================
+             Teoría: Codificación de línea
+        ================================================================== -->
+        <section class="modulo" id="modulo-teoria-linea" data-modulo="teoria-linea" hidden>
+          <header class="cabecera">
+            <p class="cabecera__eyebrow">Módulos · Teoría · Unidad 7</p>
+            <h1>Codificación de Línea</h1>
+            <p>
+              La codificación de línea representa datos digitales mediante
+              señales digitales, es decir, voltajes. Los ejemplos de esta página
+              usan la secuencia <span class="formula">1100001000000001</span>,
+              que incluye cadenas de 4 y 8 ceros.
+            </p>
+          </header>
+
+          <!-- ---------------- Conceptos previos ---------------- -->
+          <section class="panel">
+            <h2>Codificación y modulación</h2>
+            <p class="descripcion">
+              En las redes, los datos siempre son digitales, pero pueden
+              transmitirse con señales digitales o analógicas. La elección casi
+              nunca es del usuario: la determina el medio de transmisión, ya que
+              no todos los medios admiten ambos tipos de señal.
+            </p>
+            <p class="descripcion">Podemos transmitir de 2 formas:</p>
+            <ul class="lista-teoria">
+              <li>
+                <strong>Información digital con señal digital (codificación):</strong>
+                la secuencia que forma la señal digital se obtiene a partir de los
+                datos mediante un proceso de codificación. También se conoce como
+                transmisión en banda base, codificación de línea o transmisión en
+                banda angosta.
+              </li>
+              <li>
+                <strong>Información digital con señal analógica (modulación):</strong>
+                se obtiene una señal analógica a partir de los datos digitales. El
+                receptor hace el proceso inverso, la demodulación, para recuperar
+                la información. De esto se encarga el módem.
+              </li>
+            </ul>
+            <p class="nota">
+              La conversión de datos digitales a señal digital involucra tres
+              técnicas: <strong>codificación de línea</strong> (siempre necesaria),
+              <strong>codificación en bloques</strong> y
+              <strong>aleatorización</strong> (<em>scrambling</em>).
+            </p>
+          </section>
+
+          <section class="panel">
+            <h2>Códigos de línea</h2>
+            <p class="descripcion">
+              La codificación de línea es la representación de datos digitales
+              utilizando señales digitales (codificación digital a digital). Los
+              datos —texto, números, imágenes, audio, video— se almacenan como una
+              secuencia de bits, y esos bits deben convertirse en niveles de
+              voltaje, corriente u otro tipo de símbolos para transmitirse por la
+              línea.
+            </p>
+            <h3 class="subtitulo-teoria">Clasificación de los esquemas</h3>
+            <ul class="lista-teoria">
+              <li><strong>Unipolar:</strong> NRZ.</li>
+              <li><strong>Polar:</strong> NRZ (NRZ-L y NRZ-I), RZ y bifásica (Manchester y Manchester diferencial).</li>
+              <li><strong>Bipolar:</strong> AMI y pseudoternaria; con aleatorización, B8ZS y HDB3.</li>
+              <li><strong>Multinivel:</strong> 2B/1Q, 8B/6T y 4D-PAM5.</li>
+              <li><strong>Multitransmisión:</strong> MLT-3.</li>
+            </ul>
+            <p class="nota">Esta herramienta desarrolla los esquemas unipolares, polares y bipolares.</p>
+          </section>
+
+          <section class="panel">
+            <h2>Características que deben cumplir los códigos de línea</h2>
+            <ul class="lista-teoria">
+              <li><strong>Autosincronización:</strong> contenido suficiente de señal de temporización (reloj) para identificar el tiempo correspondiente a un bit.</li>
+              <li><strong>Capacidad de detección de errores:</strong> la definición del código permite detectar un error y, en ocasiones, corregirlo.</li>
+              <li><strong>Inmunidad al ruido:</strong> capacidad de detectar adecuadamente el valor de la señal en presencia de ruido, con baja probabilidad de error.</li>
+              <li><strong>Densidad espectral de potencia:</strong> igualación entre el espectro de frecuencias de la señal y la respuesta en frecuencia del canal.</li>
+              <li><strong>Transparencia:</strong> independencia de las características del código respecto de la secuencia de unos y ceros que se transmita.</li>
+            </ul>
+          </section>
+
+          <!-- ---------------- Esquemas ---------------- -->
+          <section class="panel esquema-teoria">
+            <p class="esquema-teoria__familia">Unipolar</p>
+            <h2>NRZ unipolar</h2>
+            <p class="descripcion">
+              Todos los niveles de la señal se encuentran a un mismo lado del eje
+              del tiempo. Se llama NRZ (<em>No Retorno a Cero</em>) porque la señal
+              no vuelve a cero en la mitad del bit.
+            </p>
+            <ul class="lista-teoria">
+              <li><strong>1</strong> → voltaje positivo.</li>
+              <li><strong>0</strong> → voltaje cero.</li>
+            </ul>
+            <div class="pros-contras">
+              <div class="pros-contras__col pros-contras__col--pro">
+                <h3>Ventajas</h3>
+                <ul><li>Es el esquema más simple.</li></ul>
+              </div>
+              <div class="pros-contras__col pros-contras__col--contra">
+                <h3>Desventajas</h3>
+                <ul>
+                  <li>Componente DC: la amplitud media no es 0, lo que genera una componente de continua (de frecuencia cero). La señal no puede viajar por medios que no la gestionen, y manejarla requiere aparatos especializados, lo que aumenta el costo.</li>
+                  <li>Autosincronización: cuando la señal no varía, el receptor puede no ubicar el inicio y el fin de cada bit; hay problemas con largas series de ceros o de unos.</li>
+                  <li>Baja inmunidad al ruido y falta de transparencia.</li>
+                </ul>
+              </div>
+            </div>
+            <div data-ejemplo-esquema="nrz-unipolar"></div>
+          </section>
+
+          <section class="panel esquema-teoria">
+            <p class="esquema-teoria__familia">Polar NRZ</p>
+            <h2>NRZ-L</h2>
+            <p class="descripcion">
+              Los voltajes se encuentran a ambos lados del eje del tiempo: usa dos
+              niveles de tensión (+ y −). En NRZ-L (<em>Level</em>) el nivel de
+              voltaje determina el valor del bit.
+            </p>
+            <ul class="lista-teoria">
+              <li><strong>0</strong> → nivel alto (+).</li>
+              <li><strong>1</strong> → nivel bajo (−).</li>
+            </ul>
+            <div class="pros-contras">
+              <div class="pros-contras__col pros-contras__col--pro">
+                <h3>Ventajas</h3>
+                <ul><li>Al usar niveles positivo y negativo, el valor medio de la señal se reduce respecto de la unipolar.</li></ul>
+              </div>
+              <div class="pros-contras__col pros-contras__col--contra">
+                <h3>Desventajas</h3>
+                <ul>
+                  <li>Problemas de sincronía cuando hay muchos 0 o muchos 1 seguidos.</li>
+                  <li>Componente DC y falta de transparencia.</li>
+                </ul>
+              </div>
+            </div>
+            <p class="nota"><strong>Uso:</strong> RS-232 usa NRZ: el 1 entre −3 y −25 V y el 0 entre +3 y +25 V.</p>
+            <div data-ejemplo-esquema="nrz-l"></div>
+          </section>
+
+          <section class="panel esquema-teoria">
+            <p class="esquema-teoria__familia">Polar NRZ</p>
+            <h2>NRZ-I</h2>
+            <p class="descripcion">
+              En NRZ-I (<em>Invertido</em>) la inversión o la falta de inversión del
+              nivel de voltaje determina el valor del bit.
+            </p>
+            <ul class="lista-teoria">
+              <li><strong>1</strong> → hay cambio de nivel (si estaba arriba baja; si estaba abajo sube).</li>
+              <li><strong>0</strong> → no hay cambio, el nivel se mantiene.</li>
+            </ul>
+            <div class="pros-contras">
+              <div class="pros-contras__col pros-contras__col--pro">
+                <h3>Ventajas</h3>
+                <ul><li>Solución parcial al problema de sincronía: los 1 siempre generan una transición.</li></ul>
+              </div>
+              <div class="pros-contras__col pros-contras__col--contra">
+                <h3>Desventajas</h3>
+                <ul>
+                  <li>Sigue habiendo problemas de sincronía con largas cadenas de 0.</li>
+                  <li>Componente DC y falta de transparencia.</li>
+                </ul>
+              </div>
+            </div>
+            <div data-ejemplo-esquema="nrz-i"></div>
+          </section>
+
+          <section class="panel esquema-teoria">
+            <p class="esquema-teoria__familia">Polar RZ</p>
+            <h2>RZ — Retorno a Cero</h2>
+            <p class="descripcion">
+              Utiliza tres valores: positivo, negativo y cero. La señal cambia
+              durante el tiempo del bit: vuelve a cero en la mitad.
+            </p>
+            <ul class="lista-teoria">
+              <li><strong>1</strong> → positivo en la primera mitad y 0 en la segunda.</li>
+              <li><strong>0</strong> → negativo en la primera mitad y 0 en la segunda.</li>
+            </ul>
+            <div class="pros-contras">
+              <div class="pros-contras__col pros-contras__col--pro">
+                <h3>Ventajas</h3>
+                <ul>
+                  <li>Soluciona por completo el problema de autosincronización de NRZ: hay una transición a cero en la mitad de cada bit, tanto para los 0 como para los 1.</li>
+                  <li>No tiene problemas con la componente DC.</li>
+                </ul>
+              </div>
+              <div class="pros-contras__col pros-contras__col--contra">
+                <h3>Desventajas</h3>
+                <ul>
+                  <li>Mayor ocupación de ancho de banda: usa 3 niveles y necesita dos cambios de señal para codificar un bit.</li>
+                  <li>Es más compleja de crear y de discernir.</li>
+                </ul>
+              </div>
+            </div>
+            <p class="nota"><strong>Uso:</strong> ya no se utiliza.</p>
+            <div data-ejemplo-esquema="rz"></div>
+          </section>
+
+          <section class="panel esquema-teoria">
+            <p class="esquema-teoria__familia">Polar bifásica</p>
+            <h2>Manchester</h2>
+            <p class="descripcion">
+              La señal cambia en el medio del bit, sin retornar a cero, y continúa
+              el resto del intervalo en el polo opuesto. La primera mitad
+              determina el valor del bit y la segunda sincroniza. Combina las ideas
+              de RZ y NRZ-L.
+            </p>
+            <ul class="lista-teoria">
+              <li><strong>0</strong> → transición de alto a bajo.</li>
+              <li><strong>1</strong> → transición de bajo a alto.</li>
+            </ul>
+            <div class="pros-contras">
+              <div class="pros-contras__col pros-contras__col--pro">
+                <h3>Ventajas</h3>
+                <ul>
+                  <li>Autosincronización: contiene señal de temporización.</li>
+                  <li>Detección de errores: permite detectar cierto tipo de errores.</li>
+                  <li>Mayor inmunidad al ruido, al emplear voltajes positivos y negativos.</li>
+                  <li>Densidad espectral: no tiene contenido de energía cercano a 0.</li>
+                  <li>Transparencia: la autosincronización se mantiene sin importar los datos.</li>
+                </ul>
+              </div>
+              <div class="pros-contras__col pros-contras__col--contra">
+                <h3>Desventajas</h3>
+                <ul><li>Requiere mayor ancho de banda, por lo que no es adecuada para comunicaciones a larga distancia.</li></ul>
+              </div>
+            </div>
+            <p class="nota">
+              <strong>Uso:</strong> redes LAN Ethernet. La señal Manchester puede
+              obtenerse como el XOR entre la señal de datos (ON/OFF) y la señal de
+              reloj.
+            </p>
+            <div data-ejemplo-esquema="manchester"></div>
+          </section>
+
+          <section class="panel esquema-teoria">
+            <p class="esquema-teoria__familia">Polar bifásica</p>
+            <h2>Manchester diferencial</h2>
+            <p class="descripcion">
+              Combina las ideas de RZ y NRZ-I. Siempre hay una transición en la
+              mitad del bit; el valor depende de lo que ocurre al
+              <strong>comienzo</strong> del bit.
+            </p>
+            <ul class="lista-teoria">
+              <li><strong>0</strong> → hay inversión al comienzo del bit.</li>
+              <li><strong>1</strong> → no hay inversión al comienzo del bit.</li>
+              <li>No importa si el cambio es hacia arriba o hacia abajo, sólo si existe.</li>
+            </ul>
+            <div class="pros-contras">
+              <div class="pros-contras__col pros-contras__col--pro">
+                <h3>Ventajas</h3>
+                <ul><li>Las mismas que Manchester: autosincronización, detección de cierto tipo de errores, inmunidad al ruido, sin energía cercana a 0 y transparencia.</li></ul>
+              </div>
+              <div class="pros-contras__col pros-contras__col--contra">
+                <h3>Desventajas</h3>
+                <ul><li>Requiere mayor ancho de banda, por lo que no es adecuada para comunicaciones a larga distancia.</li></ul>
+              </div>
+            </div>
+            <p class="nota"><strong>Uso:</strong> redes LAN Token Ring.</p>
+            <div data-ejemplo-esquema="manchester-diferencial"></div>
+          </section>
+
+          <section class="panel esquema-teoria">
+            <p class="esquema-teoria__familia">Bipolar</p>
+            <h2>AMI — Alternate Mark Inversion</h2>
+            <p class="descripcion">
+              Usa tres niveles: positivo, negativo y cero. «Marca» proviene de la
+              telegrafía y significa «1»: AMI es la inversión alternada de los 1.
+            </p>
+            <ul class="lista-teoria">
+              <li><strong>1</strong> → pulsos que alternan entre positivo y negativo.</li>
+              <li><strong>0</strong> → cero voltios.</li>
+            </ul>
+            <div class="pros-contras">
+              <div class="pros-contras__col pros-contras__col--pro">
+                <h3>Ventajas</h3>
+                <ul>
+                  <li>Detección de errores: permite detectar cierto tipo de errores.</li>
+                  <li>Mayor inmunidad al ruido, al emplear voltajes positivos y negativos.</li>
+                  <li>No tiene contenido de energía cercano a 0 (sin componente DC) y usa menor ancho de banda que RZ y que la bifásica.</li>
+                </ul>
+              </div>
+              <div class="pros-contras__col pros-contras__col--contra">
+                <h3>Desventajas</h3>
+                <ul><li>La autosincronización depende de la cantidad de 0: una larga cadena de 0 provoca pérdida de sincronización.</li></ul>
+              </div>
+            </div>
+            <p class="nota"><strong>Uso:</strong> comunicaciones de larga distancia.</p>
+            <p class="nota">
+              <strong>Pseudoternaria:</strong> variante de AMI en la que el 1 se
+              codifica con voltaje cero y los 0 alternan entre positivo y negativo;
+              tiene el mismo problema, pero con largas cadenas de 1.
+            </p>
+            <div data-ejemplo-esquema="ami"></div>
+          </section>
+
+          <section class="panel">
+            <h2>AMI con aleatorización</h2>
+            <p class="descripcion">
+              La aleatorización modifica la codificación AMI y resuelve su problema
+              de autosincronización ante largas secuencias de 0. Así, AMI puede
+              usarse en larga distancia.
+            </p>
+            <ul class="lista-teoria">
+              <li>El sistema inserta los pulsos requeridos según reglas de aleatorización definidas.</li>
+              <li>La aleatorización se realiza al mismo tiempo que la codificación.</li>
+              <li><strong>B</strong>: señal bipolar válida (respeta la alternancia, como un 1 común).</li>
+              <li><strong>V</strong>: violación bipolar de AMI (repite la polaridad del pulso anterior).</li>
+            </ul>
+          </section>
+
+          <section class="panel esquema-teoria">
+            <p class="esquema-teoria__familia">Bipolar con aleatorización</p>
+            <h2>B8ZS — Bipolar con sustitución de 8 ceros</h2>
+            <p class="descripcion">
+              Es AMI, pero cada grupo de <strong>ocho ceros</strong> consecutivos
+              se sustituye por <span class="formula">000VB0VB</span>:
+            </p>
+            <ul class="lista-teoria">
+              <li>Si el último valor de tensión anterior al octeto fue <strong>positivo</strong> → <span class="formula">000+−0−+</span>.</li>
+              <li>Si el último valor de tensión anterior al octeto fue <strong>negativo</strong> → <span class="formula">000−+0+−</span>.</li>
+              <li>El receptor detecta las violaciones y las interpreta como un octeto de ceros.</li>
+            </ul>
+            <div class="pros-contras">
+              <div class="pros-contras__col pros-contras__col--pro">
+                <h3>Ventajas</h3>
+                <ul>
+                  <li>Mantiene la sincronización con largas cadenas de 0.</li>
+                  <li>Conserva las ventajas de AMI: sin componente DC y menor ancho de banda.</li>
+                </ul>
+              </div>
+            </div>
+            <p class="nota"><strong>Uso:</strong> se utiliza normalmente en Norteamérica.</p>
+            <div data-ejemplo-esquema="b8zs"></div>
+          </section>
+
+          <section class="panel esquema-teoria">
+            <p class="esquema-teoria__familia">Bipolar con aleatorización</p>
+            <h2>HDB3 — Bipolar de alta densidad con 3 ceros</h2>
+            <p class="descripcion">
+              Es AMI, pero cada grupo de <strong>cuatro ceros</strong> consecutivos
+              se reemplaza por <span class="formula">000V</span> o
+              <span class="formula">B00V</span>, según la cantidad de pulsos
+              distintos de 0 después de la última sustitución:
+            </p>
+            <ul class="lista-teoria">
+              <li>Si esa cantidad es <strong>impar</strong> → <span class="formula">000V</span>.</li>
+              <li>Si esa cantidad es <strong>par</strong> → <span class="formula">B00V</span>.</li>
+              <li>El pulso B cuenta dentro de la alternancia: el siguiente 1 lleva la polaridad contraria a la del último pulso.</li>
+            </ul>
+            <div class="pros-contras">
+              <div class="pros-contras__col pros-contras__col--pro">
+                <h3>Ventajas</h3>
+                <ul>
+                  <li>Mantiene la sincronización con largas cadenas de 0.</li>
+                  <li>Las dos sustituciones distintas mantienen siempre un número par de pulsos distintos de 0, lo que evita la componente DC.</li>
+                </ul>
+              </div>
+            </div>
+            <p class="nota"><strong>Uso:</strong> se utiliza normalmente fuera de Norteamérica.</p>
+            <div data-ejemplo-esquema="hdb3"></div>
+          </section>
+
+          <section class="panel" id="bloque-linea-resumen">
+            <h2>Resumen de los esquemas</h2>
+            <div class="tabla-pasos-envoltorio">
+              <table class="tabla-comparacion">
+                <thead>
+                  <tr>
+                    <th scope="col">Esquema</th>
+                    <th scope="col">Cómo se representa</th>
+                    <th scope="col">Ventajas</th>
+                    <th scope="col">Problemas / uso</th>
+                  </tr>
+                </thead>
+                <tbody id="cuerpoTablaEsquemas"></tbody>
+              </table>
+            </div>
+            <div class="fila-botones">
+              <button type="button" data-ir-modulo="linea">Ir a la práctica de codificación de línea</button>
+            </div>
+          </section>
+        </section>
+
+        <!-- =================================================================
+             Módulo: Detección — CRC
+        ================================================================== -->
+        <section class="modulo" id="modulo-crc" data-modulo="crc" hidden>
+          <header class="cabecera">
+            <p class="cabecera__eyebrow">UTN FRT · Comunicaciones · Proyecto Final Integrador</p>
+            <h1>Verificador de Errores por CRC</h1>
+            <p>
+              Calculá el resto de una división polinomial en módulo 2 y verificá si una
+              trama recibida contiene errores, siguiendo el mismo procedimiento que se
+              resuelve a mano en el pizarrón.
+            </p>
+          </header>
+
+          <!-- Bloque 1: datos comunes — selección del polinomio generador -->
+          <section class="panel" id="bloque-generador">
+            <h2>1. Polinomio generador</h2>
+            <p class="descripcion">
+              Elegí un estándar reconocido o ingresá tu propio generador binario.
+              El grado (r) del polinomio determina cuántos bits de redundancia
+              tendrá el CRC.
+            </p>
+
+            <div class="campo">
+              <label for="selectGenerador">Generador</label>
+              <select id="selectGenerador"></select>
+            </div>
+
+            <div class="campo" id="filaPersonalizado" hidden>
+              <label for="inputPersonalizado">Generador personalizado (binario, debe empezar en 1)</label>
+              <input
+                type="text"
+                id="inputPersonalizado"
+                class="bits"
+                inputmode="numeric"
+                autocomplete="off"
+                placeholder="ej: 1011"
+              />
+            </div>
+
+            <p class="info-generador" id="infoGenerador"></p>
+
+            <div class="fila-botones">
+              <button type="button" class="secundario" id="btnLimpiarGenerador">Limpiar</button>
+            </div>
+          </section>
+
+          <div class="grid-dos-columnas">
+            <!-- Bloque 2: calcular CRC -->
+            <section class="panel" id="bloque-calcular">
+              <h2>2. Calcular CRC</h2>
+              <p class="descripcion">
+                Ingresá el mensaje binario a transmitir. Se le agregan r ceros y se
+                divide por el generador para obtener el resto (CRC).
+              </p>
+
+              <div class="campo">
+                <label for="inputMensaje">Mensaje binario</label>
+                <input
+                  type="text"
+                  id="inputMensaje"
+                  class="bits"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  placeholder="ej: 1101011011"
+                />
+              </div>
+
+              <div class="fila-botones">
+                <button type="button" id="btnCalcular">Calcular CRC</button>
+                <button
+                  type="button"
+                  class="secundario btn-conversor"
+                  data-destino="inputMensaje"
+                  data-modulo-nombre="CRC"
+                >Convertir texto a binario</button>
+                <button type="button" class="secundario" id="btnLimpiarCalcular">Limpiar</button>
+              </div>
+
+              <p class="mensaje-error" id="errorCalcular" role="alert"></p>
+              <div class="resultado" id="resultadoCalcular"></div>
+            </section>
+
+            <!-- Bloque 3: verificar trama recibida -->
+            <section class="panel" id="bloque-verificar">
+              <h2>3. Verificar trama</h2>
+              <p class="descripcion">
+                Ingresá la trama recibida completa (mensaje + CRC). Se divide por el
+                mismo generador: si el resto da cero, no se detectan errores.
+              </p>
+
+              <div class="campo">
+                <label for="inputTrama">Trama recibida</label>
+                <input
+                  type="text"
+                  id="inputTrama"
+                  class="bits"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  placeholder="ej: 11010110110101"
+                />
+              </div>
+
+              <div class="fila-botones">
+                <button type="button" id="btnVerificar">Verificar</button>
+                <button type="button" class="secundario" id="btnAlterarBit">Alterar un bit</button>
+                <button type="button" class="secundario" id="btnLimpiarVerificar">Limpiar</button>
+              </div>
+
+              <p class="mensaje-error" id="errorVerificar" role="alert"></p>
+              <div class="resultado" id="resultadoVerificar"></div>
+            </section>
+          </div>
+
+          <!-- Bloque 4: detalle paso a paso -->
+          <section class="panel" id="bloquePasos" hidden>
+            <h2>4. Detalle paso a paso</h2>
+            <p class="descripcion" id="tituloPasos"></p>
+            <div class="tabla-pasos-envoltorio">
+              <table class="tabla-pasos">
+                <thead>
+                  <tr>
+                    <th>Paso</th>
+                    <th>Resto parcial</th>
+                    <th>Bit guía</th>
+                    <th>XOR contra</th>
+                    <th>Resultado</th>
+                    <th>Bit bajado</th>
+                  </tr>
+                </thead>
+                <tbody id="cuerpoPasos"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <!-- =================================================================
+             Módulo: Corrección — Hamming
+        ================================================================== -->
+        <section class="modulo" id="modulo-hamming" data-modulo="hamming" hidden>
+          <header class="cabecera">
+            <p class="cabecera__eyebrow">Unidad 6 · Corrección de errores hacia adelante (FEC)</p>
+            <h1>Corrección de Errores por Código Hamming</h1>
+            <p>
+              A diferencia del CRC (que sólo detecta), el código de Hamming agrega
+              bits de paridad en posiciones potencia de 2 que permiten ubicar y
+              corregir un bit erróneo sin pedir retransmisión.
+            </p>
+          </header>
+
+          <div class="grid-dos-columnas">
+            <!-- Bloque 1: codificar Hamming -->
+            <section class="panel" id="bloque-hamming-codificar">
+              <h2>1. Codificar (agregar paridad)</h2>
+              <p class="descripcion">
+                Ingresá el mensaje de datos. Se calcula la cantidad de bits de
+                paridad p necesarios (2<sup>p</sup> ≥ n + p + 1) y se arma la
+                trama completa de n + p bits.
+              </p>
+
+              <div class="campo">
+                <label for="inputHammingDatos">Datos binarios</label>
+                <input
+                  type="text"
+                  id="inputHammingDatos"
+                  class="bits"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  placeholder="ej: 1001101"
+                />
+              </div>
+
+              <div class="fila-botones">
+                <button type="button" id="btnHammingCodificar">Codificar</button>
+                <button
+                  type="button"
+                  class="secundario btn-conversor"
+                  data-destino="inputHammingDatos"
+                  data-modulo-nombre="Hamming"
+                >Convertir texto a binario</button>
+                <button type="button" class="secundario" id="btnLimpiarHammingCodificar">Limpiar</button>
+              </div>
+
+              <p class="mensaje-error" id="errorHammingCodificar" role="alert"></p>
+              <div class="resultado" id="resultadoHammingCodificar"></div>
+            </section>
+
+            <!-- Bloque 2: corregir Hamming -->
+            <section class="panel" id="bloque-hamming-corregir">
+              <h2>2. Detectar y corregir</h2>
+              <p class="descripcion">
+                Ingresá la trama recibida (n + p bits). Se recalcula cada bit de
+                paridad; el síndrome resultante indica directamente la posición
+                del bit erróneo, si lo hay.
+              </p>
+
+              <div class="campo">
+                <label for="inputHammingTrama">Trama recibida</label>
+                <input
+                  type="text"
+                  id="inputHammingTrama"
+                  class="bits"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  placeholder="ej: 10011100101"
+                />
+              </div>
+
+              <div class="fila-botones">
+                <button type="button" id="btnHammingCorregir">Detectar y corregir</button>
+                <button type="button" class="secundario" id="btnHammingAlterarBit">Alterar un bit</button>
+                <button type="button" class="secundario" id="btnLimpiarHammingCorregir">Limpiar</button>
+              </div>
+
+              <p class="mensaje-error" id="errorHammingCorregir" role="alert"></p>
+              <div class="resultado" id="resultadoHammingCorregir"></div>
+            </section>
+          </div>
+
+          <!-- Bloque 3: detalle de los bits de paridad -->
+          <section class="panel" id="bloqueHammingDetalle" hidden>
+            <h2>3. Detalle de los bits de paridad</h2>
+            <p class="descripcion" id="tituloHammingDetalle"></p>
+            <div class="tabla-pasos-envoltorio">
+              <table class="tabla-pasos">
+                <thead>
+                  <tr>
+                    <th>Bit</th>
+                    <th>Posición</th>
+                    <th>Posiciones que cubre</th>
+                    <th>Valor</th>
+                  </tr>
+                </thead>
+                <tbody id="cuerpoHammingDetalle"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <!-- =================================================================
+             Módulo: Codificación de línea
+        ================================================================== -->
+        <section class="modulo" id="modulo-linea" data-modulo="linea" hidden>
+          <header class="cabecera">
+            <p class="cabecera__eyebrow">Unidad 7 · Técnicas de transmisión de la información</p>
+            <h1>Codificación de Línea</h1>
+            <p>
+              La codificación de línea representa los datos digitales como una
+              señal digital, es decir, como niveles de voltaje. Elegí un esquema
+              para ver la forma de onda que genera una secuencia de bits y la
+              regla con la que se construye.
+            </p>
+          </header>
+
+          <!-- Bloque 1: datos de entrada -->
+          <section class="panel" id="bloque-linea-datos">
+            <h2>1. Secuencia y esquema</h2>
+            <p class="descripcion">
+              Ingresá la secuencia de bits a transmitir y elegí el esquema de
+              codificación. Con «Todos» se comparan todas las formas de onda.
+            </p>
+
+            <div class="campo">
+              <label for="inputLineaBits">Secuencia de bits</label>
+              <input
+                type="text"
+                id="inputLineaBits"
+                class="bits"
+                inputmode="numeric"
+                autocomplete="off"
+                placeholder="ej: 1100001000000001"
+              />
+            </div>
+
+            <div class="grid-campos">
+              <div class="campo">
+                <label for="selectEsquema">Esquema</label>
+                <select id="selectEsquema"></select>
+              </div>
+
+              <div class="campo" id="filaNivelPrevio">
+                <label for="selectNivelPrevio" id="etiquetaNivelPrevio">Polaridad inicial</label>
+                <select id="selectNivelPrevio">
+                  <option value="1">Positivo (+)</option>
+                  <option value="-1">Negativo (−)</option>
+                </select>
+              </div>
+            </div>
+
+            <p class="info-generador" id="infoNivelPrevio"></p>
+
+            <div class="fila-botones">
+              <button type="button" id="btnLineaGenerar">Generar señal</button>
+              <button
+                type="button"
+                class="secundario btn-conversor"
+                data-destino="inputLineaBits"
+                data-modulo-nombre="Codificación de línea"
+              >Convertir texto a binario</button>
+              <button type="button" class="secundario" id="btnLineaEjemplo">Ejemplo con muchos ceros</button>
+              <button type="button" class="secundario" id="btnLimpiarLinea">Limpiar</button>
+            </div>
+
+            <p class="mensaje-error" id="errorLinea" role="alert"></p>
+          </section>
+
+          <!-- Bloque 2: señal generada -->
+          <section class="panel" id="bloqueLineaSenal" hidden>
+            <h2 id="tituloLineaSenal">2. Señal generada</h2>
+            <div id="lineaGraficos"></div>
+          </section>
+
+          <!-- Bloque 3: detalle bit a bit -->
+          <section class="panel" id="bloqueLineaDetalle" hidden>
+            <h2>3. Detalle bit a bit</h2>
+            <p class="descripcion" id="tituloLineaDetalle"></p>
+            <div class="tabla-pasos-envoltorio">
+              <table class="tabla-pasos">
+                <thead>
+                  <tr>
+                    <th>Nº</th>
+                    <th>Bit</th>
+                    <th>Nivel</th>
+                    <th>Regla aplicada</th>
+                  </tr>
+                </thead>
+                <tbody id="cuerpoLineaDetalle"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+  </div>
+      <footer>
+        <p>Cátedra de Comunicaciones (3° Año — Plan ISI) · Docente: Ing. Víctor Such</p>
+        <p>Herrera, Lautaro · Hidalgo, Lucía · Vega, Lucio</p>
+      </footer>
+    </div><!-- /derecha -->
+  </div><!-- /split -->
+
+
+  <!-- =================================================================
+       Ventana compartida: conversor de texto a binario (ASCII, 8 bits).
+       Se abre desde el botón "Convertir texto a binario" de cada módulo.
+  ================================================================== -->
+  <dialog class="dialogo" id="dialogoTexto" aria-labelledby="tituloDialogoTexto">
+    <div class="dialogo__cabecera">
+      <div>
+        <p class="cabecera__eyebrow">Texto → ASCII → binario</p>
+        <h2 id="tituloDialogoTexto">Convertir texto a binario</h2>
+      </div>
+      <button type="button" class="dialogo__cerrar" id="btnCerrarDialogoTexto" aria-label="Cerrar">✕</button>
+    </div>
+
+    <p class="descripcion">
+      Cada carácter se reemplaza por su código ASCII (7 bits, b0 a b6) y se
+      muestra con 8 bits: el bit b7 queda en 0, reservado para la paridad (VRC).
+    </p>
+
+    <div class="campo">
+      <label for="inputTextoPlano">Texto</label>
+      <input type="text" id="inputTextoPlano" autocomplete="off" placeholder="ej: HOLA" />
+    </div>
+
+    <p class="mensaje-error" id="errorTexto" role="alert"></p>
+
+    <div id="resultadoTexto" hidden>
+      <div class="tabla-pasos-envoltorio dialogo__tabla">
+        <table class="tabla-pasos">
+          <thead>
+            <tr>
+              <th>Carácter</th>
+              <th>ASCII (decimal)</th>
+              <th>Binario (b7 … b0)</th>
+            </tr>
+          </thead>
+          <tbody id="cuerpoTexto"></tbody>
+        </table>
+      </div>
+
+      <dl class="lista-resultado dialogo__resumen">
+        <dt>Caracteres</dt><dd id="cantidadCaracteres"></dd>
+        <dt>Bits totales</dt><dd id="cantidadBits"></dd>
+        <dt>Cadena binaria</dt><dd class="valor-bits" id="binarioTexto"></dd>
+      </dl>
+    </div>
+
+    <div class="fila-botones dialogo__acciones">
+      <button type="button" id="btnUsarBinario" disabled>Usar en el módulo</button>
+      <button type="button" class="secundario" id="btnCopiarBinario" disabled>Copiar</button>
+      <button type="button" class="secundario" id="btnCancelarDialogoTexto">Cancelar</button>
+    </div>
+  </dialog>
+
+  <script src="js/polinomios.js"></script>
+  <script src="js/motor-texto.js"></script>
+  <script src="js/motor-crc.js"></script>
+  <script src="js/motor-hamming.js"></script>
+  <script src="js/motor-codificacion-linea.js"></script>
+  <script src="js/grafico-senal.js"></script>
+  <script src="js/interfaz.js"></script>
+  <script src="js/interfaz-linea.js"></script>
+</body>
+</html>
